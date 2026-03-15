@@ -1,30 +1,45 @@
-# خطوات إكمال النشر عبر Codemagic
+# خطوات إكمال النشر عبر Codemagic و TestFlight
 
 ## ما تم
-- ✅ الإصدار في `pubspec.yaml`: **1.0.0+2**
-- ✅ الدفع إلى GitHub: **https://github.com/ispada88-op/flutter-subscription-app**
-- ✅ إضافة **codemagic.yaml** (بناء Android AAB و iOS بدون توقيع)
+- ✅ الإصدار: **1.0.0+2** في `pubspec.yaml`
+- ✅ المستودع: **https://github.com/ispada88-op/flutter-subscription-app**
+- ✅ **codemagic.yaml**: بناء Android AAB + بناء iOS **IPA** ورفع تلقائي إلى **TestFlight**
 
 ---
 
-## الخطوات المتبقية
+## إعداد TestFlight (مرة واحدة)
 
-### 1. ربط المستودع في Codemagic
-1. ادخل إلى **https://codemagic.io** وسجّل الدخول (مثلاً عبر GitHub).
-2. **Add application** → اختر **GitHub** → المستودع **ispada88-op/flutter-subscription-app** → Finish.
+### 1. App Store Connect
+1. **https://appstoreconnect.apple.com** → **My Apps** → **+** → **New App**
+2. **Platform:** iOS | **Name:** Flutter Subscription App (أو الاسم الذي تريده)
+3. **Bundle ID:** اختر أو أنشئ **com.khaled.app.flutterSubscriptionApp** من [Apple Developer → Identifiers](https://developer.apple.com/account/resources/identifiers).
+4. **SKU:** مثلاً `flutter-subscription-001` → **Create**
 
-### 2. بناء Android (AAB)
-- من لوحة التطبيق اختر الـ workflow **Android Subscription App**.
-- **Start new build**.
-- بعد النجاح: حمّل ملف **.aab** من **Artifacts** لرفعه إلى Google Play Console.
+### 2. مفتاح API لـ Codemagic
+1. في App Store Connect: **Users and Access** → **Integrations** → **App Store Connect API**
+2. انسخ **Issuer ID** ثم **+** → إنشاء مفتاح جديد → **Name:** Codemagic | **Access:** App Manager → **Generate**
+3. انسخ **Key ID** واحمّل ملف **.p8** (مرة واحدة فقط — احفظه)
 
-### 3. بناء iOS
-- الـ workflow **iOS Subscription App** ينتج **Runner.app** (بدون توقيع).
-- للحصول على **IPA** للتسليم على App Store: أضف في Codemagic تكامل **App Store Connect** وشهادة التوقيع، ثم غيّر السكربت إلى `flutter build ipa` (راجع مشروع رقية التعطيل أو دليل Codemagic).
+### 3. في Codemagic
+1. **Team/Account** → **Integrations** → **App Store Connect** → **Connect**
+2. **Integration name:** **codemagic** (بالضبط)
+3. أدخل **Issuer ID** و **Key ID** وارفع ملف **.p8** → **Save**
+4. **Environment variables** → أنشئ مجموعة **appstore_signing** وأضف متغيراً سرياً:
+   - **Name:** `CERTIFICATE_PRIVATE_KEY`
+   - **Value:** محتوى مفتاح RSA الخاص (من `-----BEGIN RSA PRIVATE KEY-----` إلى `-----END RSA PRIVATE KEY-----`)
+   - لإنشاء المفتاح (مرة واحدة):  
+     `ssh-keygen -t rsa -b 2048 -m PEM -f ios_dist_key -q -N ""`  
+     ثم انسخ محتوى الملف `ios_dist_key`
 
-### 4. التوقيع (اختياري لاحقاً)
-- **Android:** لإصدار Google Play أضف keystore في Codemagic (Code signing identities → Android).
-- **iOS:** لإصدار TestFlight/App Store أضف تكامل App Store Connect ومفتاح API (.p8) ثم عدّل الـ workflow لاستخدام `flutter build ipa` مع التوقيع.
+### 4. ربط المستودع وبناء iOS
+1. **Applications** → **Add application** → **GitHub** → **ispada88-op/flutter-subscription-app**
+2. اختر الـ workflow **iOS Subscription App (TestFlight)** → **Start new build**
+3. بعد النجاح يُرفع الـ IPA تلقائياً إلى **TestFlight**؛ انتظر بضع دقائق ثم تحقق من **TestFlight** في App Store Connect.
+
+---
+
+## بناء Android (AAB)
+- الـ workflow **Android Subscription App** ينتج **.aab** في **Artifacts** لرفعه إلى Google Play Console.
 
 ---
 **معرّفات التطبيق:**  

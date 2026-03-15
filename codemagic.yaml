@@ -1,6 +1,9 @@
 # Codemagic CI/CD — Flutter Subscription App
 # المستودع: https://github.com/ispada88-op/flutter-subscription-app
-# بعد الربط في codemagic.io: اختر Workflow ثم Start build
+#
+# للنشر على TestFlight:
+# 1) في Codemagic: Integrations → App Store Connect باسم "codemagic" (Issuer ID + Key ID + .p8)
+# 2) مجموعة متغيرات "appstore_signing" تحتوي على CERTIFICATE_PRIVATE_KEY (محتوى مفتاح RSA للشهادة)
 
 workflows:
   android-subscription:
@@ -30,28 +33,44 @@ workflows:
           failure: true
 
   ios-subscription:
-    name: iOS Subscription App
+    name: iOS Subscription App (TestFlight)
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 120
+    integrations:
+      app_store_connect: codemagic
     environment:
+      groups:
+        - appstore_signing
       vars:
         FLUTTER_BUILD_NAME: "1.0.0"
         FLUTTER_BUILD_NUMBER: "2"
+        BUNDLE_ID: "com.khaled.app.flutterSubscriptionApp"
       flutter: stable
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Set up keychain for code signing
+        script: keychain initialize
+      - name: Fetch or create signing files
+        script: |
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Set up signing certificate in keychain
+        script: keychain add-certificates
+      - name: Set up code signing on Xcode project
+        script: xcode-project use-profiles
       - name: Get Flutter packages
         script: flutter pub get
       - name: Install CocoaPods
         script: find . -name "Podfile" -execdir pod install \;
-      - name: Build iOS (no code sign)
+      - name: Build IPA
         script: |
-          flutter build ios --release --no-codesign \
+          flutter build ipa --release \
             --build-name="$FLUTTER_BUILD_NAME" \
             --build-number="$FLUTTER_BUILD_NUMBER"
     artifacts:
-      - build/ios/iphoneos/Runner.app
+      - build/ios/ipa/*.ipa
     publishing:
       email:
         recipients:
@@ -59,3 +78,6 @@ workflows:
         notify:
           success: true
           failure: true
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
