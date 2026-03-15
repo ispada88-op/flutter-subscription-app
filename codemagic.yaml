@@ -1,0 +1,61 @@
+# Codemagic CI/CD — Flutter Subscription App
+# المستودع: https://github.com/ispada88-op/flutter-subscription-app
+# بعد الربط في codemagic.io: اختر Workflow ثم Start build
+
+workflows:
+  android-subscription:
+    name: Android Subscription App
+    max_build_duration: 30
+    environment:
+      vars:
+        FLUTTER_BUILD_NAME: "1.0.0"
+        FLUTTER_BUILD_NUMBER: "2"
+      flutter: stable
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build AAB
+        script: |
+          flutter build appbundle --release \
+            --build-name="$FLUTTER_BUILD_NAME" \
+            --build-number="$FLUTTER_BUILD_NUMBER"
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+    publishing:
+      email:
+        recipients:
+          - ispada88@gmail.com
+        notify:
+          success: true
+          failure: true
+
+  ios-subscription:
+    name: iOS Subscription App
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars:
+        FLUTTER_BUILD_NAME: "1.0.0"
+        FLUTTER_BUILD_NUMBER: "2"
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Install CocoaPods
+        script: find . -name "Podfile" -execdir pod install \;
+      - name: Build iOS (no code sign)
+        script: |
+          flutter build ios --release --no-codesign \
+            --build-name="$FLUTTER_BUILD_NAME" \
+            --build-number="$FLUTTER_BUILD_NUMBER"
+    artifacts:
+      - build/ios/iphoneos/Runner.app
+    publishing:
+      email:
+        recipients:
+          - ispada88@gmail.com
+        notify:
+          success: true
+          failure: true
