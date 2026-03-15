@@ -12,7 +12,7 @@ workflows:
     environment:
       vars:
         FLUTTER_BUILD_NAME: "1.0.0"
-        FLUTTER_BUILD_NUMBER: "2"
+        FLUTTER_BUILD_NUMBER: "3"
       flutter: stable
     scripts:
       - name: Get Flutter packages
@@ -43,7 +43,7 @@ workflows:
         - appstore_signing
       vars:
         FLUTTER_BUILD_NAME: "1.0.0"
-        FLUTTER_BUILD_NUMBER: "2"
+        FLUTTER_BUILD_NUMBER: "3"
         BUNDLE_ID: "com.khaled.app.flutterSubscriptionApp"
       flutter: stable
       xcode: latest
