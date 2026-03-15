@@ -1,0 +1,1 @@
+﻿import '../entities/financial_record_entity.dart'; abstract class FinancialRepository { Future<void> addRecord(FinancialRecordEntity record); Future<List<FinancialRecordEntity>> getAllRecords(); Future<void> deleteRecord(String id); }

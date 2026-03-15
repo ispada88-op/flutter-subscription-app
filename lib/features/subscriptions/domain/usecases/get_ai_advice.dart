@@ -1,0 +1,1 @@
+﻿import '../repositories/subscription_repository.dart'; import '../entities/subscription_entity.dart'; class GetAiAdvice { final SubscriptionRepository repository; GetAiAdvice(this.repository); Future<String> call(List<SubscriptionEntity> subscriptions) async { return await repository.getAIAdvice(subscriptions); } }

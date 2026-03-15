@@ -1,0 +1,1 @@
+﻿abstract class AiAuditorState {} class AiAuditorInitial extends AiAuditorState {} class AiAuditorLoading extends AiAuditorState {} class AiAuditorLoaded extends AiAuditorState { final String advice; AiAuditorLoaded(this.advice); } class AiAuditorError extends AiAuditorState { final String message; AiAuditorError(this.message); }

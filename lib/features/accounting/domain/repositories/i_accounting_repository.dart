@@ -1,0 +1,1 @@
+﻿import '../entities/financial_record_entity.dart'; abstract class IAccountingRepository { Future<void> saveRecord(FinancialRecordEntity record); Future<List<FinancialRecordEntity>> getRecords(); Future<void> deleteRecord(String id); Future<String> getAiAdvice(double income, double expense, double net, List<FinancialRecordEntity> records); }

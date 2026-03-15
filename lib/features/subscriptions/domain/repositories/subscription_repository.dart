@@ -1,0 +1,1 @@
+﻿import '../entities/subscription_entity.dart'; abstract class SubscriptionRepository { Future<List<SubscriptionEntity>> getSubscriptions(); Future<String> getAIAdvice(List<SubscriptionEntity> subscriptions); }
